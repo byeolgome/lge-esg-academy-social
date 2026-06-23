@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>AI 커리큘럼 메이커</title>
+<style>
+:root{
+  --bg:#f4f0e6;--bg2:#ede8db;--card:#faf8f3;
+  --ink:#1a1a1a;--ink2:#4a4a4a;--ink3:#8a8a8a;
+  --green:#b5d44a;--green-d:#8aab1e;
+  --border:#e0dcd0;--border2:#ccc8bc;
+  --r:16px;--rsm:10px;--pill:999px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;}
+
+/* ── HERO ── */
+.hero{padding:48px 20px 32px;max-width:520px;margin:0 auto;}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:#fff;
+  border-radius:var(--pill);padding:5px 14px;font-size:12px;font-weight:700;margin-bottom:16px;}
+.hero-badge .dot{width:6px;height:6px;background:var(--green);border-radius:50%;}
+.hero h1{font-size:clamp(26px,7vw,36px);font-weight:900;line-height:1.2;
+  letter-spacing:-.03em;margin-bottom:8px;}
+.hero p{font-size:13px;color:var(--ink2);line-height:1.7;}
+
+/* ── STEP BAR ── */
+.step-bar{background:var(--bg);border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:200;padding:0 16px;}
+.step-bar-inner{max-width:520px;margin:0 auto;display:flex;align-items:center;padding:12px 0;}
+.sp{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;
+  color:var(--ink3);cursor:pointer;padding:4px 6px;border-radius:8px;white-space:nowrap;}
+.sp.active{color:var(--ink);}
+.sp.done{color:var(--green-d);cursor:pointer;}
+.sp-n{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:11px;font-weight:800;
+  background:var(--border2);color:var(--ink3);transition:all .2s;flex-shrink:0;}
+.sp.active .sp-n{background:var(--ink);color:#fff;}
+.sp.done .sp-n{background:var(--green-d);color:#fff;}
+.sp-line{flex:1;height:1px;background:var(--border2);margin:0 3px;transition:background .3s;}
+.sp-line.done{background:var(--green-d);}
+
+/* ── MAIN ── */
+main{max-width:520px;margin:0 auto;padding:24px 16px 100px;}
+.section{display:none;}
+.section.active{display:block;animation:up .22s ease;}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ── SECTION HEAD ── */
+.sec-h{font-size:22px;font-weight:900;letter-spacing:-.03em;margin-bottom:5px;
+  display:flex;align-items:center;gap:6px;}
+.sec-h .dot{width:7px;height:7px;background:var(--green);border-radius:50%;flex-shrink:0;}
+.sec-s{font-size:13px;color:var(--ink3);margin-bottom:22px;line-height:1.6;}
+
+/* ── DIAGNOSTIC ── */
+.diag-prog{display:flex;align-items:center;gap:4px;margin-bottom:24px;}
+.dp-step{height:4px;flex:1;border-radius:2px;background:var(--border2);transition:background .3s;}
+.dp-step.done{background:var(--green-d);}
+.dp-step.active{background:var(--ink);}
+.dp-label{font-size:11px;font-weight:800;color:var(--ink3);margin-left:8px;white-space:nowrap;}
+.diag-back{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700;
+  color:var(--ink3);background:none;border:none;cursor:pointer;margin-bottom:18px;padding:0;}
+.diag-options{display:flex;flex-direction:column;gap:9px;}
+.dopt{display:flex;align-items:center;gap:14px;padding:15px 18px;
+  border:2px solid var(--border2);border-radius:var(--r);background:#fff;
+  cursor:pointer;transition:all .18s;text-align:left;width:100%;}
+.dopt:hover{border-color:var(--ink2);transform:translateY(-1px);}
+.dopt .do-icon{font-size:20px;flex-shrink:0;}
+.dopt .do-main{font-size:14px;font-weight:800;color:var(--ink);margin-bottom:2px;}
+.dopt .do-sub{font-size:12px;color:var(--ink3);}
+.diag-summary{background:#fff;border:1.5px solid var(--border);border-radius:var(--r);
+  padding:14px 16px;margin-bottom:20px;display:flex;gap:8px;flex-wrap:wrap;}
+.ds-chip{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;
+  color:var(--ink2);padding:5px 12px;background:var(--bg2);border-radius:var(--pill);}
+.ds-chip .di{color:var(--green-d);}
+
+/* ── CARD ── */
+.card{background:#fff;border-radius:var(--r);border:1px solid var(--border);
+  padding:18px;margin-bottom:14px;}
+.card-lbl{font-size:11px;font-weight:800;color:var(--ink3);text-transform:uppercase;
+  letter-spacing:.06em;margin-bottom:12px;}
+
+/* ── SCHEDULE ── */
+.date-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.no-end-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.no-end-row input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:var(--ink);}
+.no-end-row label{font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer;}
+.ig label{display:block;font-size:12px;font-weight:800;color:var(--ink2);margin-bottom:6px;}
+.ig input[type=date],.ig select{width:100%;padding:11px 13px;
+  border:1.5px solid var(--border2);border-radius:var(--rsm);
+  font-size:14px;color:var(--ink);background:#fff;
+  -webkit-appearance:none;appearance:none;transition:border-color .15s;}
+.ig input:disabled{opacity:.35;background:var(--bg);}
+.ig input:focus,.ig select:focus{outline:none;border-color:var(--ink);}
+.day-settings{display:flex;flex-direction:column;gap:8px;}
+.drow{display:flex;align-items:center;gap:10px;padding:10px 14px;
+  border:1.5px solid var(--border);border-radius:var(--rsm);
+  background:var(--bg);transition:all .2s;}
+.drow.on{border-color:var(--ink);background:#fff;}
+.dtog{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--border2);
+  background:#fff;color:var(--ink3);font-size:13px;font-weight:800;cursor:pointer;
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.dtog.on{background:var(--ink);border-color:var(--ink);color:#fff;}
+.dtog.we{border-color:#fca5a5;color:#dc2626;}
+.dtog.we.on{background:#dc2626;border-color:#dc2626;color:#fff;}
+.dnm{font-size:13px;font-weight:700;color:var(--ink2);min-width:36px;}
+.dnm.we{color:#dc2626;}
+.dsel{flex:1;padding:8px 10px;border:1.5px solid var(--border2);
+  border-radius:8px;font-size:13px;color:var(--ink);background:#fff;
+  -webkit-appearance:none;appearance:none;}
+.dsel:disabled{opacity:.3;}
+.dsel:focus{outline:none;border-color:var(--ink);}
+
+/* ── BTNS ── */
+.btn-row{display:flex;gap:9px;margin-top:20px;}
+.btn{flex:1;padding:14px 18px;border-radius:var(--pill);font-size:15px;
+  font-weight:800;cursor:pointer;border:none;transition:all .15s;
+  text-align:center;letter-spacing:-.02em;}
+.btn-p{background:var(--ink);color:#fff;}
+.btn-p:hover{opacity:.85;}
+.btn-g{background:transparent;color:var(--ink);border:1.5px solid var(--border2);flex:0 0 auto;padding:14px 18px;}
+.btn-pdf{background:var(--bg2);color:var(--ink);border:1.5px solid var(--border2);}
+
+/* ── RESULTS ── */
+.result-header{background:var(--ink);color:#fff;border-radius:var(--r);
+  padding:22px 18px;margin-bottom:20px;}
+.rh-title{font-size:20px;font-weight:900;letter-spacing:-.03em;line-height:1.4;margin-bottom:12px;}
+.rh-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+.rchip{padding:5px 12px;border-radius:var(--pill);font-size:12px;font-weight:700;
+  background:rgba(255,255,255,.12);color:#fff;}
+.rh-stats{display:flex;gap:16px;flex-wrap:wrap;}
+.rh-stat .sv{font-size:22px;font-weight:900;color:var(--green);}
+.rh-stat .sl{font-size:10px;color:rgba(255,255,255,.5);margin-top:1px;}
+
+/* ── WARN ── */
+.warn{background:#fff7ed;border:1.5px solid #fed7aa;border-radius:var(--rsm);
+  padding:11px 15px;font-size:13px;color:#9a3412;margin-bottom:14px;
+  display:flex;gap:8px;}
+
+/* ── RAIL ── */
+.rail-step{margin-bottom:6px;margin-top:22px;}
+.rail-step:first-child{margin-top:0;}
+.rs-label{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+.rs-num{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;
+  font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.rs-title{font-size:14px;font-weight:800;color:var(--ink2);}
+.rail-items{position:relative;padding-left:24px;}
+.rail-items::before{content:'';position:absolute;left:7px;top:6px;bottom:6px;
+  width:2px;background:var(--border);border-radius:1px;}
+.rail-item{position:relative;margin-bottom:12px;}
+.rail-item::before{content:'';position:absolute;left:-18px;top:16px;
+  width:10px;height:10px;border-radius:50%;background:var(--border2);
+  border:2px solid var(--bg);box-shadow:0 0 0 2px var(--border2);}
+.rail-item.first::before{background:var(--green-d);box-shadow:0 0 0 2px var(--green);}
+
+/* ── COURSE CARD ── */
+.rc{background:#fff;border:1.5px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.rc.first{border-color:var(--green-d);}
+.rc-body{padding:14px 16px 12px;}
+.rc-start{display:inline-flex;align-items:center;gap:5px;background:var(--green);
+  color:var(--ink);font-size:11px;font-weight:800;padding:3px 10px;
+  border-radius:var(--pill);margin-bottom:8px;}
+.rc-date{font-size:11px;font-weight:800;color:var(--ink3);margin-bottom:5px;
+  display:flex;align-items:center;gap:4px;}
+.rc-date .day-badge{background:var(--bg2);padding:2px 8px;border-radius:var(--pill);
+  font-size:10px;font-weight:800;color:var(--ink2);}
+.rc-title{font-size:14px;font-weight:800;line-height:1.4;margin-bottom:5px;}
+.rc-why{font-size:12px;color:var(--green-d);font-weight:700;margin-bottom:5px;}
+.rc-summary{font-size:12px;color:var(--ink3);line-height:1.55;margin-bottom:10px;}
+.rc-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:0;}
+.rtag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:var(--pill);}
+.rtag.lv-in{background:#dcfce7;color:#15803d;}
+.rtag.lv-ba{background:#dbeafe;color:#1d4ed8;}
+.rtag.lv-mi{background:#fef9c3;color:#854d0e;}
+.rtag.lv-ad{background:#fce7f3;color:#be185d;}
+.rtag.time{background:var(--bg2);color:var(--ink2);}
+.rtag.area{background:#f3e8ff;color:#6b21a8;}
+.rtag.dup{background:#fef9c3;color:#854d0e;}
+.rtag.star{background:var(--bg);color:var(--ink3);border:1px solid var(--border);}
+
+/* ── NOTE SECTION ── */
+.rc-note-section{padding:12px 16px 14px;background:var(--bg);border-top:1px solid var(--border);}
+.rc-note-lbl{font-size:11px;font-weight:800;color:var(--ink3);
+  text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px;
+  display:flex;align-items:center;justify-content:space-between;}
+.rc-note-lbl .chk-area{display:flex;align-items:center;gap:7px;}
+.rc-chk{width:20px;height:20px;border-radius:6px;border:2px solid var(--border2);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:11px;background:#fff;transition:all .15s;flex-shrink:0;}
+.rc-chk.done{background:var(--green-d);border-color:var(--green-d);color:#fff;}
+.rc-chk-lbl{font-size:12px;font-weight:700;color:var(--ink2);cursor:pointer;}
+.rc-textarea{width:100%;border:1.5px solid var(--border2);border-radius:10px;
+  padding:10px 13px;font-size:13px;color:var(--ink);background:#fff;
+  font-family:inherit;resize:vertical;outline:none;min-height:72px;
+  line-height:1.6;transition:border-color .15s;}
+.rc-textarea:focus{border-color:var(--ink);}
+.rc-textarea::placeholder{color:var(--ink3);}
+.rc-continued{border-left:3px solid #7c3aed !important;border-color:var(--border) !important;}
+.rc-continued .rc-body{background:linear-gradient(to right,#faf5ff 0,#fff 40px);}
+.rc-link-row{display:flex;justify-content:flex-end;padding:10px 16px 12px;
+  border-top:1px solid var(--border);}
+.rc-link{display:inline-flex;align-items:center;gap:5px;padding:9px 16px;
+  border-radius:var(--pill);background:var(--ink);color:#fff;
+  font-size:12px;font-weight:800;text-decoration:none;transition:opacity .15s;}
+.rc-link:hover{opacity:.8;}
+
+/* ── RESPONSIVE ── */
+@media(min-width:640px){
+  .hero,.step-bar-inner,main{max-width:640px;}
+  .diag-options{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+}
+@media(min-width:1024px){
+  .hero,.step-bar-inner,main{max-width:760px;}
+}
+
+/* ── PRINT ── */
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
+  .hero,.step-bar,#sec-diag,#sec-sched,.btn-row,.rc-note-section{display:none!important;}
+  #sec-result{display:block!important;}
+  .result-header{background:var(--ink)!important;}
+  body{background:#fff;}
+
+  /* PDF 체크리스트 스타일 */
+  .rc{break-inside:avoid;margin-bottom:10px !important;}
+  .rc-body{padding:10px 14px 8px !important;}
+  .rc-link-row{display:none!important;}
+
+  /* PDF 전용 체크박스 & 링크 */
+  .pdf-checklist{display:block !important;}
+  .pdf-checklist .pdf-row{display:flex;align-items:flex-start;gap:10px;
+    padding:8px 14px;border-top:1px solid #eee;}
+  .pdf-checklist .pdf-box{width:14px;height:14px;border:1.5px solid #555;
+    border-radius:3px;flex-shrink:0;margin-top:2px;}
+  .pdf-checklist .pdf-meta{font-size:11px;color:#666;}
+  .pdf-checklist a{color:var(--ink);font-weight:700;font-size:13px;text-decoration:underline;}
+  .pdf-checklist a::after{content:" ↗";font-size:10px;color:#888;}
+
+  .rail-items::before{display:none;}
+  .rail-item::before{display:none;}
+  .rail-items{padding-left:0;}
+}
+.pdf-checklist{display:none;}
+.back-topbar{
+  display:flex;align-items:center;padding:12px 16px;
+  border-bottom:1px solid var(--border);background:var(--card);
+}
+.back-topbar a{
+  display:inline-flex;align-items:center;gap:6px;
+  background:transparent;border:1.5px solid var(--border2);color:var(--ink);
+  border-radius:999px;padding:8px 16px;font-size:13.5px;font-weight:700;
+  text-decoration:none;font-family:inherit;
+}
+.back-topbar a:hover{border-color:var(--ink);}
+@media print{ .back-topbar{display:none!important;} }
+</style>
+</head>
+<body>
+
+<div class="back-topbar">
+  <a href="PASTE_REPORT_URL_HERE">🏠 마케팅 리포트로 돌아가기</a>
+</div>
+
+<div class="hero">
+  <div class="hero-badge"><span class="dot"></span>소상공인지식배움터 AI 강의 66개</div>
+  <h1>AI 맞춤 커리큘럼<br>만들기</h1>
+  <p>나에게 맞는 AI 강의를 추천받고<br>학습 일정까지 한 번에 만들어드려요.</p>
+</div>
+
+<div class="step-bar">
+  <div class="step-bar-inner">
+    <div class="sp active" id="nav-1" onclick="canNav(1)"><span class="sp-n">1</span>내 상황</div>
+    <div class="sp-line" id="ln-1"></div>
+    <div class="sp" id="nav-2" onclick="canNav(2)"><span class="sp-n">2</span>학습 일정</div>
+
+    <div class="sp-line" id="ln-2"></div>
+    <div class="sp" id="nav-3" onclick="canNav(3)"><span class="sp-n">3</span>커리큘럼</div>
+  </div>
+</div>
+
+<main>
+
+<!-- ══ STEP 1: 진단 ══ -->
+<section class="section active" id="sec-diag">
+  <div id="diag-wrap"></div>
+</section>
+
+<!-- ══ STEP 2: 일정 ══ -->
+<section class="section" id="sec-sched">
+  <div class="sec-h">학습 일정 설정<span class="dot"></span></div>
+  <div class="sec-s">기간과 요일별 학습 시간을 설정하면<br>가능한 시간 안에 커리큘럼을 자동 배정해드려요</div>
+
+  <!-- 진단 요약 칩 -->
+  <div class="diag-summary" id="diag-summary-chips"></div>
+
+  <div class="card">
+    <div class="date-row">
+      <div class="ig"><label>📆 시작일</label><input type="date" id="start-date"></div>
+      <div class="ig"><label>🏁 마감일</label><input type="date" id="end-date"></div>
+    </div>
+    <div class="no-end-row">
+      <input type="checkbox" id="no-end" onchange="toggleNoEnd()">
+      <label for="no-end">마감일 없이 모든 강의 배정하기</label>
+    </div>
+    <div class="card-lbl">📅 요일별 학습 시간</div>
+    <div class="day-settings" id="day-settings"></div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-g" onclick="goStep(1)">← 내 상황</button>
+    <button class="btn btn-p" onclick="buildCurriculum()">커리큘럼 생성 →</button>
+  </div>
+</section>
+
+<!-- ══ STEP 3: 결과 ══ -->
+<section class="section" id="sec-result">
+  <div id="result-wrap"></div>
+</section>
+
+</main>
+
+<script>
+const COURSES = [{"course_id": "2912", "강의명": "소담소담 토크콘서트 - 조용민 대표의 ‘AI와 소상공인의 미래’", "시리즈": "", "시리즈순서": 0, "난이도": "입문", "AI능력수준": "하", "필요영역": "AI기초", "업종": "업종무관", "AI학습관분류": "AI트렌드", "과목": "기업가정신 · 교양", "사업주기": "창업·성장", "시간_분": 10, "강의수": "1", "별점": 4.6, "조회수": 3986, "리뷰수": 1518, "선수강_course_id": "", "중복그룹": "G1", "중복그룹_설명": "AI 기초·개념·트렌드 이해", "학습경로_단계": "1_AI와친해지기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2912", "핵심내용요약": "조용민 작가는 AI 시대에 맞춰 어떻게 일하고 문제를 해결해야 하는지를 다양한 사례를 통해 설명합니다", "학습경로_단계_번호": 1, "필요영역_arr": ["AI기초"], "업종_arr": ["업종무관"]}, {"course_id": "2994", "강의명": "SaaS활용 - 네이버웍스, AI카카오챗봇, AI링고전화 활용하기", "시리즈": "", "시리즈순서": 0, "난이도": "입문", "AI능력수준": "하", "필요영역": "고객응대 · 업무효율화", "업종": "업종무관", "AI학습관분류": "기타(저작권 등)", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 72, "강의수": "1", "별점": 4.6, "조회수": 468, "리뷰수": 147, "선수강_course_id": "", "중복그룹": "G7", "중복그룹_설명": "AI 저작권·법 이슈", "학습경로_단계": "1_AI와친해지기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2994", "핵심내용요약": "이 영상은 네이버웍스, AI 카카오 챗봇, AI 링고 전화 등 다양한 SaaS 솔루션을 활용하여 경영 효율성과 고객 만족도를 높이는 방법을 소개…", "학습경로_단계_번호": 1, "필요영역_arr": ["고객응대", "업무효율화"], "업종_arr": ["업종무관"]}, {"course_id": "2784", "강의명": "AI 학습과정에서의 문제와 산출물에 의한 저작권 침해 가능 여부", "시리즈": "", "시리즈순서": 0, "난이도": "입문", "AI능력수준": "하", "필요영역": "AI기초", "업종": "업종무관", "AI학습관분류": "기타(저작권 등)", "과목": "교양", "사업주기": "창업·성장", "시간_분": 11, "강의수": "1", "별점": 4.6, "조회수": 1220, "리뷰수": 197, "선수강_course_id": "", "중복그룹": "G7", "중복그룹_설명": "AI 저작권·법 이슈", "학습경로_단계": "1_AI와친해지기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2784", "핵심내용요약": "AI는 대량의 데이터를 학습하여 발전하지만, 저작권 침해의 위험이 존재합니다", "학습경로_단계_번호": 1, "필요영역_arr": ["AI기초"], "업종_arr": ["업종무관"]}, {"course_id": "2783", "강의명": "딥페이크 기술과 저작권 이슈", "시리즈": "", "시리즈순서": 0, "난이도": "입문", "AI능력수준": "하", "필요영역": "AI기초", "업종": "업종무관", "AI학습관분류": "기타(저작권 등)", "과목": "교양", "사업주기": "창업·성장", "시간_분": 10, "강의수": "1", "별점": 4.6, "조회수": 439, "리뷰수": 210, "선수강_course_id": "", "중복그룹": "G7", "중복그룹_설명": "AI 저작권·법 이슈", "학습경로_단계": "1_AI와친해지기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2783", "핵심내용요약": "딥페이크는 딥러닝 기술을 이용해 특정 인물의 얼굴이나 음성을 합성하는 기술로, 다양한 분야에서 악용되고 있습니다", "학습경로_단계_번호": 1, "필요영역_arr": ["AI기초"], "업종_arr": ["업종무관"]}, {"course_id": "2782", "강의명": "생성형 AI와 저작권 이슈", "시리즈": "", "시리즈순서": 0, "난이도": "입문", "AI능력수준": "하", "필요영역": "AI기초", "업종": "업종무관", "AI학습관분류": "기타(저작권 등)", "과목": "교양", "사업주기": "창업·성장", "시간_분": 11, "강의수": "1", "별점": 4.6, "조회수": 1330, "리뷰수": 244, "선수강_course_id": "", "중복그룹": "G7", "중복그룹_설명": "AI 저작권·법 이슈", "학습경로_단계": "1_AI와친해지기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2782", "핵심내용요약": "생성형 AI는 텍스트와 이미지를 포함한 다양한 콘텐츠를 생성하는 기술로, 최근 많은 관심을 받고 있다", "학습경로_단계_번호": 1, "필요영역_arr": ["AI기초"], "업종_arr": ["업종무관"]}, {"course_id": "2512", "강의명": "(자막포함)토크 콘서트 소담소담 - 최재붕 작가님의 미래 트렌드 미리보기 강의", "시리즈": "", "시리즈순서": 0, "난이도": "입문", "AI능력수준": "하", "필요영역": "AI기초", "업종": "제조업 · 도소매업 · 음식점업 · 서비스업 · 숙박업", "AI학습관분류": "AI트렌드", "과목": "마케팅 · 교양", "사업주기": "창업·성장", "시간_분": 43, "강의수": "2", "별점": 4.6, "조회수": 3233, "리뷰수": 267, "선수강_course_id": "", "중복그룹": "G1", "중복그룹_설명": "AI 기초·개념·트렌드 이해", "학습경로_단계": "1_AI와친해지기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2512", "핵심내용요약": "영상은 디지털 대전환 시대에서 AI 기술의 중요성과 그에 따른 변화에 대해 설명합니다", "학습경로_단계_번호": 1, "필요영역_arr": ["AI기초"], "업종_arr": ["제조업", "도소매업", "음식점업", "서비스업", "숙박업"]}, {"course_id": "750", "강의명": "국내 최초 AI기반 무인 매대 개발, 미래의 무인매장은 이렇게 바뀝니다", "시리즈": "", "시리즈순서": 0, "난이도": "입문", "AI능력수준": "하", "필요영역": "AI기초 · 업무효율화", "업종": "업종무관 · 제조업 · 도소매업 · 음식점업 · 서비스업 · 숙박업", "AI학습관분류": "AI트렌드", "과목": "사업장 운영", "사업주기": "성장", "시간_분": 41, "강의수": "1", "별점": 4.5, "조회수": 1277, "리뷰수": 196, "선수강_course_id": "", "중복그룹": "G1", "중복그룹_설명": "AI 기초·개념·트렌드 이해", "학습경로_단계": "1_AI와친해지기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=750", "핵심내용요약": "이 영상은 디지털 전환과 창업을 희망하는 소상공인과 예비 창업자들을 위한 강의로, 박진석 대표가 AI 기반 무인 판매 시스템을 개발한 과정을 설…", "학습경로_단계_번호": 1, "필요영역_arr": ["AI기초", "업무효율화"], "업종_arr": ["업종무관", "제조업", "도소매업", "음식점업", "서비스업", "숙박업"]}, {"course_id": "2947", "강의명": "소상공인을 위한 생성형 AI 활용 과정(1) - 생성형 AI 시장의 인사이트와 기초 이해", "시리즈": "생성형AI활용과정", "시리즈순서": 1, "난이도": "입문", "AI능력수준": "하", "필요영역": "AI기초", "업종": "업종무관", "AI학습관분류": "AI트렌드", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 28, "강의수": "1", "별점": 4.6, "조회수": 4615, "리뷰수": 2031, "선수강_course_id": "", "중복그룹": "G1", "중복그룹_설명": "AI 기초·개념·트렌드 이해", "학습경로_단계": "1_AI와친해지기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2947", "핵심내용요약": "이번 강의는 생성형 AI의 개념과 그 활용법을 중점적으로 다룹니다", "학습경로_단계_번호": 1, "필요영역_arr": ["AI기초"], "업종_arr": ["업종무관"]}, {"course_id": "2948", "강의명": "소상공인을 위한 생성형 AI 활용 과정(2) - 생성형 AI의 핵심 작동 원리", "시리즈": "생성형AI활용과정", "시리즈순서": 2, "난이도": "입문", "AI능력수준": "하", "필요영역": "AI기초", "업종": "업종무관", "AI학습관분류": "AI 도구 이해", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 33, "강의수": "1", "별점": 4.7, "조회수": 2880, "리뷰수": 1162, "선수강_course_id": "2947", "중복그룹": "G1", "중복그룹_설명": "AI 기초·개념·트렌드 이해", "학습경로_단계": "1_AI와친해지기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2948", "핵심내용요약": "생성형 AI의 작동 원리는 언어모델을 통해 문맥을 이해하고 예측하는 데 기반을 두고 있습니다", "학습경로_단계_번호": 1, "필요영역_arr": ["AI기초"], "업종_arr": ["업종무관"]}, {"course_id": "2929", "강의명": "AI로 고객 후기 기반 SNS 콘텐츠 제작하기", "시리즈": "", "시리즈순서": 0, "난이도": "기초", "AI능력수준": "중", "필요영역": "마케팅 · 콘텐츠제작", "업종": "서비스업", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 33, "강의수": "1", "별점": 4.7, "조회수": 1986, "리뷰수": 539, "선수강_course_id": "", "중복그룹": "G3", "중복그룹_설명": "콘텐츠 제작(이미지·영상·디자인)", "학습경로_단계": "2_도구익히기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2929", "핵심내용요약": "이 강의는 AI를 활용하여 고객 후기를 기반으로 한 SNS 콘텐츠 제작 방법을 알려줍니다", "학습경로_단계_번호": 2, "필요영역_arr": ["마케팅", "콘텐츠제작"], "업종_arr": ["서비스업"]}, {"course_id": "2995", "강의명": "고마와 지팀장! 챗지피티를 활용하기", "시리즈": "", "시리즈순서": 0, "난이도": "기초", "AI능력수준": "중", "필요영역": "마케팅", "업종": "업종무관", "AI학습관분류": "AI 도구 이해", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 48, "강의수": "1", "별점": 4.7, "조회수": 1562, "리뷰수": 589, "선수강_course_id": "", "중복그룹": "G1", "중복그룹_설명": "AI 기초·개념·트렌드 이해", "학습경로_단계": "2_도구익히기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2995", "핵심내용요약": "이 강의는 챗GPT를 활용하여 소상공인들이 효과적으로 가게를 홍보하는 방법을 소개합니다", "학습경로_단계_번호": 2, "필요영역_arr": ["마케팅"], "업종_arr": ["업종무관"]}, {"course_id": "2698", "강의명": "미리캔버스로 우리가게 알리기", "시리즈": "", "시리즈순서": 0, "난이도": "기초", "AI능력수준": "중", "필요영역": "마케팅", "업종": "업종무관", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 29, "강의수": "2", "별점": 4.7, "조회수": 3114, "리뷰수": 761, "선수강_course_id": "", "중복그룹": "G3", "중복그룹_설명": "콘텐츠 제작(이미지·영상·디자인)", "학습경로_단계": "2_도구익히기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2698", "핵심내용요약": "이 영상은 미리 캔버스를 활용하여 고객을 부르는 이벤트 제작 이미지를 만드는 방법을 안내해 드립니다", "학습경로_단계_번호": 2, "필요영역_arr": ["마케팅"], "업종_arr": ["업종무관"]}, {"course_id": "2650", "강의명": "챗GPT로 쉽게 시장조사, 리뷰관리 하는 법", "시리즈": "", "시리즈순서": 0, "난이도": "기초", "AI능력수준": "중", "필요영역": "마케팅", "업종": "업종무관", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 23, "강의수": "1", "별점": 4.7, "조회수": 6893, "리뷰수": 1785, "선수강_course_id": "", "중복그룹": "", "중복그룹_설명": "", "학습경로_단계": "2_도구익히기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2650", "핵심내용요약": "이 영상은 소상공인의 비즈니스 성장을 돕기 위한 다양한 전략을 제시합니다", "학습경로_단계_번호": 2, "필요영역_arr": ["마케팅"], "업종_arr": ["업종무관"]}, {"course_id": "2928", "강의명": "AI 활용 콘텐츠 제작(식품)", "시리즈": "", "시리즈순서": 0, "난이도": "기초", "AI능력수준": "중", "필요영역": "AI기초 · 마케팅 · 콘텐츠제작", "업종": "업종무관", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 24, "강의수": "1", "별점": 4.6, "조회수": 513, "리뷰수": 181, "선수강_course_id": "", "중복그룹": "G3", "중복그룹_설명": "콘텐츠 제작(이미지·영상·디자인)", "학습경로_단계": "2_도구익히기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2928", "핵심내용요약": "AI를 활용한 콘텐츠 제작 강의에서는 챗GPT 설정과 페르소나 활용을 통해 비즈니스 맞춤형 답변을 얻는 방법을 설명합니다", "학습경로_단계_번호": 2, "필요영역_arr": ["AI기초", "마케팅", "콘텐츠제작"], "업종_arr": ["업종무관"]}, {"course_id": "2925", "강의명": "5초 만에 채널 홍보 메시지를 만들어주는 AI 메시지", "시리즈": "", "시리즈순서": 0, "난이도": "기초", "AI능력수준": "중", "필요영역": "마케팅", "업종": "업종무관", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 12, "강의수": "1", "별점": 4.6, "조회수": 2354, "리뷰수": 995, "선수강_course_id": "", "중복그룹": "G4", "중복그룹_설명": "고객 응대·문의 자동화", "학습경로_단계": "2_도구익히기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2925", "핵심내용요약": "이 영상은 카카오톡 채널에서 메시지를 효율적으로 관리할 수 있는 AI 메시지 기능과 매장형 채널 홈 기능을 소개합니다", "학습경로_단계_번호": 2, "필요영역_arr": ["마케팅"], "업종_arr": ["업종무관"]}, {"course_id": "2851", "강의명": "AI로 완성하는 SNS 사진 영상 콘텐츠", "시리즈": "", "시리즈순서": 0, "난이도": "기초", "AI능력수준": "중", "필요영역": "마케팅 · 콘텐츠제작", "업종": "음식점업", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 36, "강의수": "5", "별점": 4.6, "조회수": 2143, "리뷰수": 395, "선수강_course_id": "", "중복그룹": "G3", "중복그룹_설명": "콘텐츠 제작(이미지·영상·디자인)", "학습경로_단계": "2_도구익히기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2851", "핵심내용요약": "이 영상은 AI 기술을 활용하여 가게의 전속 모델인 AI 인플루언서를 직접 만드는 방법을 소개합니다", "학습경로_단계_번호": 2, "필요영역_arr": ["마케팅", "콘텐츠제작"], "업종_arr": ["음식점업"]}, {"course_id": "2713", "강의명": "사장님에게 디자인이 필요한 이유(2) - 장사에 쓸만한 디자인 AI 활용법", "시리즈": "", "시리즈순서": 0, "난이도": "기초", "AI능력수준": "중", "필요영역": "AI기초 · 마케팅", "업종": "업종무관", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "성장", "시간_분": 39, "강의수": "2", "별점": 4.6, "조회수": 2156, "리뷰수": 807, "선수강_course_id": "", "중복그룹": "G3", "중복그룹_설명": "콘텐츠 제작(이미지·영상·디자인)", "학습경로_단계": "2_도구익히기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2713", "핵심내용요약": "이 영상은 인공지능을 활용한 디자인이 사업에 어떻게 도움이 되는지를 설명하는 강의입니다", "학습경로_단계_번호": 2, "필요영역_arr": ["AI기초", "마케팅"], "업종_arr": ["업종무관"]}, {"course_id": "2479", "강의명": "소상공인도 꼭 알아야 할 챗GPT 활용법", "시리즈": "", "시리즈순서": 0, "난이도": "기초", "AI능력수준": "중", "필요영역": "AI기초 · 마케팅 · 고객응대 · 업무효율화", "업종": "제조업 · 도소매업 · 음식점업 · 서비스업 · 숙박업", "AI학습관분류": "마케팅 활용", "과목": "마케팅 · 교양", "사업주기": "창업·성장", "시간_분": 31, "강의수": "2", "별점": 4.6, "조회수": 9945, "리뷰수": 1623, "선수강_course_id": "", "중복그룹": "G1", "중복그룹_설명": "AI 기초·개념·트렌드 이해", "학습경로_단계": "2_도구익히기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2479", "핵심내용요약": "이 영상에서는 소상공인들을 위한 챗GPT 활용법을 소개하고 있습니다", "학습경로_단계_번호": 2, "필요영역_arr": ["AI기초", "마케팅", "고객응대", "업무효율화"], "업종_arr": ["제조업", "도소매업", "음식점업", "서비스업", "숙박업"]}, {"course_id": "2915", "강의명": "다양한 AI 서비스 활용 기초 - ChatGPT 이해와 활용", "시리즈": "다양한AI서비스활용기초", "시리즈순서": 1, "난이도": "기초", "AI능력수준": "하", "필요영역": "AI기초", "업종": "업종무관", "AI학습관분류": "AI 도구 이해", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 15, "강의수": "4", "별점": 4.7, "조회수": 594, "리뷰수": 262, "선수강_course_id": "", "중복그룹": "G2", "중복그룹_설명": "AI 도구 비교·활용 기초", "학습경로_단계": "2_도구익히기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2915", "핵심내용요약": "다양한 AI 서비스 활용 기초 - ChatGPT 이해와 활용", "학습경로_단계_번호": 2, "필요영역_arr": ["AI기초"], "업종_arr": ["업종무관"]}, {"course_id": "2916", "강의명": "다양한 AI 서비스 활용 기초 - 클로드/제미나이 이해 및 활용", "시리즈": "다양한AI서비스활용기초", "시리즈순서": 2, "난이도": "기초", "AI능력수준": "중", "필요영역": "AI기초", "업종": "업종무관", "AI학습관분류": "AI 도구 이해", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 15, "강의수": "4", "별점": 4.5, "조회수": 744, "리뷰수": 329, "선수강_course_id": "2915", "중복그룹": "G2", "중복그룹_설명": "AI 도구 비교·활용 기초", "학습경로_단계": "2_도구익히기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2916", "핵심내용요약": "다양한 AI 서비스 활용 기초 - 클로드/제미나이 이해 및 활용", "학습경로_단계_번호": 2, "필요영역_arr": ["AI기초"], "업종_arr": ["업종무관"]}, {"course_id": "2917", "강의명": "다양한 AI 서비스 활용 기초 - 검색 AI의 이해 및 활용", "시리즈": "다양한AI서비스활용기초", "시리즈순서": 3, "난이도": "기초", "AI능력수준": "하", "필요영역": "AI기초", "업종": "업종무관", "AI학습관분류": "AI 도구 이해", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 14, "강의수": "4", "별점": 4.6, "조회수": 311, "리뷰수": 120, "선수강_course_id": "2916", "중복그룹": "G2", "중복그룹_설명": "AI 도구 비교·활용 기초", "학습경로_단계": "2_도구익히기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2917", "핵심내용요약": "다양한 AI 서비스 활용 기초 - 검색 AI의 이해 및 활용", "학습경로_단계_번호": 2, "필요영역_arr": ["AI기초"], "업종_arr": ["업종무관"]}, {"course_id": "2924", "강의명": "다양한 AI 서비스 활용 기초 - 나만의 AI 비서 구축하기", "시리즈": "다양한AI서비스활용기초", "시리즈순서": 4, "난이도": "기초", "AI능력수준": "하", "필요영역": "업무효율화", "업종": "업종무관", "AI학습관분류": "AI 도구 이해", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 14, "강의수": "4", "별점": 4.5, "조회수": 1960, "리뷰수": 875, "선수강_course_id": "2917", "중복그룹": "G2", "중복그룹_설명": "AI 도구 비교·활용 기초", "학습경로_단계": "2_도구익히기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2924", "핵심내용요약": "다양한 AI 서비스 활용 기초 - 나만의 AI 비서 구축하기", "학습경로_단계_번호": 2, "필요영역_arr": ["업무효율화"], "업종_arr": ["업종무관"]}, {"course_id": "2923", "강의명": "다양한 AI 서비스 활용 기초 - 특화 기능 AI 도구 이해 및 활용", "시리즈": "다양한AI서비스활용기초", "시리즈순서": 5, "난이도": "기초", "AI능력수준": "중", "필요영역": "AI기초", "업종": "업종무관", "AI학습관분류": "AI 도구 이해", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 15, "강의수": "4", "별점": 4.6, "조회수": 404, "리뷰수": 170, "선수강_course_id": "2924", "중복그룹": "G2", "중복그룹_설명": "AI 도구 비교·활용 기초", "학습경로_단계": "2_도구익히기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2923", "핵심내용요약": "다양한 AI 서비스 활용 기초 - 특화 기능 AI 도구 이해 및 활용", "학습경로_단계_번호": 2, "필요영역_arr": ["AI기초"], "업종_arr": ["업종무관"]}, {"course_id": "2922", "강의명": "다양한 AI 서비스 활용 기초 - 자료 시각화 AI로 데이터 스토리텔링", "시리즈": "다양한AI서비스활용기초", "시리즈순서": 6, "난이도": "기초", "AI능력수준": "중", "필요영역": "업무효율화", "업종": "업종무관", "AI학습관분류": "AI 도구 이해", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 15, "강의수": "4", "별점": 4.6, "조회수": 360, "리뷰수": 141, "선수강_course_id": "2923", "중복그룹": "G2", "중복그룹_설명": "AI 도구 비교·활용 기초", "학습경로_단계": "2_도구익히기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2922", "핵심내용요약": "다양한 AI 서비스 활용 기초 - 자료 시각화 AI로 데이터 스토리텔링", "학습경로_단계_번호": 2, "필요영역_arr": ["업무효율화"], "업종_arr": ["업종무관"]}, {"course_id": "2921", "강의명": "다양한 AI 서비스 활용 기초 - 프레젠테이션 생성 AI의 이해 및 활용", "시리즈": "다양한AI서비스활용기초", "시리즈순서": 7, "난이도": "기초", "AI능력수준": "중", "필요영역": "업무효율화", "업종": "업종무관", "AI학습관분류": "AI 도구 이해", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 15, "강의수": "4", "별점": 4.6, "조회수": 362, "리뷰수": 149, "선수강_course_id": "2922", "중복그룹": "G2", "중복그룹_설명": "AI 도구 비교·활용 기초", "학습경로_단계": "2_도구익히기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2921", "핵심내용요약": "다양한 AI 서비스 활용 기초 - 프레젠테이션 생성 AI의 이해 및 활용", "학습경로_단계_번호": 2, "필요영역_arr": ["업무효율화"], "업종_arr": ["업종무관"]}, {"course_id": "2918", "강의명": "다양한 AI 서비스 활용 기초 - 이미지 생성 AI의 이해 및 활용", "시리즈": "다양한AI서비스활용기초", "시리즈순서": 8, "난이도": "기초", "AI능력수준": "중", "필요영역": "마케팅 · 콘텐츠제작", "업종": "업종무관", "AI학습관분류": "AI 도구 이해", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 15, "강의수": "4", "별점": 4.4, "조회수": 337, "리뷰수": 130, "선수강_course_id": "2921", "중복그룹": "G3", "중복그룹_설명": "콘텐츠 제작(이미지·영상·디자인)", "학습경로_단계": "2_도구익히기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2918", "핵심내용요약": "다양한 AI 서비스 활용 기초 - 이미지 생성 AI의 이해 및 활용", "학습경로_단계_번호": 2, "필요영역_arr": ["마케팅", "콘텐츠제작"], "업종_arr": ["업종무관"]}, {"course_id": "2919", "강의명": "다양한 AI 서비스 활용 기초 - 동영상 생성 AI의 이해 및 활용", "시리즈": "다양한AI서비스활용기초", "시리즈순서": 9, "난이도": "기초", "AI능력수준": "중", "필요영역": "콘텐츠제작", "업종": "업종무관", "AI학습관분류": "AI 도구 이해", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 15, "강의수": "4", "별점": 4.5, "조회수": 346, "리뷰수": 123, "선수강_course_id": "2918", "중복그룹": "G3", "중복그룹_설명": "콘텐츠 제작(이미지·영상·디자인)", "학습경로_단계": "2_도구익히기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2919", "핵심내용요약": "다양한 AI 서비스 활용 기초 - 동영상 생성 AI의 이해 및 활용", "학습경로_단계_번호": 2, "필요영역_arr": ["콘텐츠제작"], "업종_arr": ["업종무관"]}, {"course_id": "2920", "강의명": "다양한 AI 서비스 활용 기초 - 음악 생성 AI의 이해 및 활용", "시리즈": "다양한AI서비스활용기초", "시리즈순서": 10, "난이도": "기초", "AI능력수준": "중", "필요영역": "콘텐츠제작", "업종": "업종무관", "AI학습관분류": "AI 도구 이해", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 15, "강의수": "4", "별점": 4.7, "조회수": 379, "리뷰수": 164, "선수강_course_id": "2919", "중복그룹": "G3", "중복그룹_설명": "콘텐츠 제작(이미지·영상·디자인)", "학습경로_단계": "2_도구익히기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2920", "핵심내용요약": "다양한 AI 서비스 활용 기초 - 음악 생성 AI의 이해 및 활용", "학습경로_단계_번호": 2, "필요영역_arr": ["콘텐츠제작"], "업종_arr": ["업종무관"]}, {"course_id": "2932", "강의명": "마케팅 직군 AI 리터러시 향상하기 - 마케팅 분야 생성형 AI 개요", "시리즈": "마케팅AI리터러시", "시리즈순서": 1, "난이도": "기초", "AI능력수준": "중", "필요영역": "AI기초", "업종": "업종무관", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 15, "강의수": "4", "별점": 4.6, "조회수": 382, "리뷰수": 126, "선수강_course_id": "", "중복그룹": "", "중복그룹_설명": "", "학습경로_단계": "2_도구익히기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2932", "핵심내용요약": "마케팅 직군 AI 리터러시 향상하기 - 마케팅 분야 생성형 AI 개요", "학습경로_단계_번호": 2, "필요영역_arr": ["AI기초"], "업종_arr": ["업종무관"]}, {"course_id": "2933", "강의명": "마케팅 직군의 AI 리터러시 향상하기 - 마케팅 콘셉트 및 전략 수립", "시리즈": "마케팅AI리터러시", "시리즈순서": 2, "난이도": "기초", "AI능력수준": "중", "필요영역": "마케팅", "업종": "업종무관", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 19, "강의수": "4", "별점": 4.6, "조회수": 1409, "리뷰수": 162, "선수강_course_id": "2932", "중복그룹": "", "중복그룹_설명": "", "학습경로_단계": "2_도구익히기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2933", "핵심내용요약": "마케팅 직군의 AI 리터러시 향상하기 - 마케팅 콘셉트 및 전략 수립", "학습경로_단계_번호": 2, "필요영역_arr": ["마케팅"], "업종_arr": ["업종무관"]}, {"course_id": "2934", "강의명": "마케팅 직군의 AI 리터러시 향상하기 - 시장 분석을 위한 AI 리서치", "시리즈": "마케팅AI리터러시", "시리즈순서": 3, "난이도": "기초", "AI능력수준": "중", "필요영역": "마케팅", "업종": "업종무관", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 21, "강의수": "4", "별점": 4.6, "조회수": 556, "리뷰수": 213, "선수강_course_id": "2933", "중복그룹": "", "중복그룹_설명": "", "학습경로_단계": "2_도구익히기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2934", "핵심내용요약": "마케팅 직군의 AI 리터러시 향상하기 - 시장 분석을 위한 AI 리서치", "학습경로_단계_번호": 2, "필요영역_arr": ["마케팅"], "업종_arr": ["업종무관"]}, {"course_id": "2935", "강의명": "마케팅 직군의 AI 리터러시 향상하기 - 마케팅 블로그 포스트 생성하기", "시리즈": "마케팅AI리터러시", "시리즈순서": 4, "난이도": "기초", "AI능력수준": "중", "필요영역": "마케팅", "업종": "업종무관", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 16, "강의수": "4", "별점": 4.6, "조회수": 442, "리뷰수": 174, "선수강_course_id": "2934", "중복그룹": "", "중복그룹_설명": "", "학습경로_단계": "2_도구익히기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2935", "핵심내용요약": "마케팅 직군의 AI 리터러시 향상하기 - 마케팅 블로그 포스트 생성하기", "학습경로_단계_번호": 2, "필요영역_arr": ["마케팅"], "업종_arr": ["업종무관"]}, {"course_id": "2949", "강의명": "소상공인을 위한 생성형 AI 활용 과정(3) - 시장 동향과 경쟁 구도 및 기업 적용 사례", "시리즈": "생성형AI활용과정", "시리즈순서": 3, "난이도": "기초", "AI능력수준": "중", "필요영역": "AI기초 · 업무효율화", "업종": "업종무관", "AI학습관분류": "AI트렌드", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 29, "강의수": "1", "별점": 4.6, "조회수": 1766, "리뷰수": 727, "선수강_course_id": "2948", "중복그룹": "G1", "중복그룹_설명": "AI 기초·개념·트렌드 이해", "학습경로_단계": "2_도구익히기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2949", "핵심내용요약": "이 영상은 생성형 AI 시장의 구조와 주요 AI 기업에 대해 설명하며, AI 에이전트의 개념과 특징에 대해 소개한다", "학습경로_단계_번호": 2, "필요영역_arr": ["AI기초", "업무효율화"], "업종_arr": ["업종무관"]}, {"course_id": "2950", "강의명": "소상공인을 위한 생성형 AI 활용 과정(4) - 주요 생성형 AI 도구 비교와 실습", "시리즈": "생성형AI활용과정", "시리즈순서": 4, "난이도": "기초", "AI능력수준": "중", "필요영역": "AI기초", "업종": "업종무관", "AI학습관분류": "AI 도구 이해", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 28, "강의수": "1", "별점": 4.7, "조회수": 1785, "리뷰수": 694, "선수강_course_id": "2949", "중복그룹": "G2", "중복그룹_설명": "AI 도구 비교·활용 기초", "학습경로_단계": "2_도구익히기", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2950", "핵심내용요약": "이 강의에서는 생성형 AI의 개념과 다양한 AI 도구들을 비교하여 설명한다", "학습경로_단계_번호": 2, "필요영역_arr": ["AI기초"], "업종_arr": ["업종무관"]}, {"course_id": "3041", "강의명": "AI로 온라인 쇼핑몰 브랜드 스토리와 메인 비주얼 기획하기", "시리즈": "", "시리즈순서": 0, "난이도": "중급", "AI능력수준": "중", "필요영역": "마케팅", "업종": "도소매업", "AI학습관분류": "상품/서비스 기획", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 29, "강의수": "1", "별점": 4.7, "조회수": 3641, "리뷰수": 838, "선수강_course_id": "", "중복그룹": "G5", "중복그룹_설명": "마케팅 카피·브랜딩 기획", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=3041", "핵심내용요약": "AI를 활용하여 온라인 쇼핑몰의 브랜드 스토리와 메인 비주얼을 기획하는 방법을 다룹니다", "학습경로_단계_번호": 3, "필요영역_arr": ["마케팅"], "업종_arr": ["도소매업"]}, {"course_id": "3039", "강의명": "AI로 고객 취향 분석해 시그니처 메뉴 기획하기", "시리즈": "", "시리즈순서": 0, "난이도": "심화", "AI능력수준": "상", "필요영역": "상품기획", "업종": "음식점업", "AI학습관분류": "상품/서비스 기획", "과목": "사업장 운영", "사업주기": "창업·성장", "시간_분": 29, "강의수": "1", "별점": 4.7, "조회수": 1657, "리뷰수": 667, "선수강_course_id": "", "중복그룹": "G6", "중복그룹_설명": "메뉴·신제품 기획", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=3039", "핵심내용요약": "이 강의는 AI를 활용하여 고객의 취향을 분석하고, 이를 바탕으로 시그니처 메뉴를 기획하는 방법을 안내한다", "학습경로_단계_번호": 3, "필요영역_arr": ["상품기획"], "업종_arr": ["음식점업"]}, {"course_id": "3021", "강의명": "AI로 고객 후기 기반 서비스 브랜딩 카피 만들기", "시리즈": "", "시리즈순서": 0, "난이도": "중급", "AI능력수준": "중", "필요영역": "마케팅", "업종": "서비스업", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 27, "강의수": "1", "별점": 4.7, "조회수": 2168, "리뷰수": 628, "선수강_course_id": "", "중복그룹": "G5", "중복그룹_설명": "마케팅 카피·브랜딩 기획", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=3021", "핵심내용요약": "이 영상은 'AI로 고객 후기 기반 서비스 브랜딩 카피 만들기'에 관한 것입니다", "학습경로_단계_번호": 3, "필요영역_arr": ["마케팅"], "업종_arr": ["서비스업"]}, {"course_id": "3019", "강의명": "AI로 트렌드 데이터 기반 신제품 기획하기", "시리즈": "", "시리즈순서": 0, "난이도": "중급", "AI능력수준": "중", "필요영역": "상품기획", "업종": "제조업", "AI학습관분류": "상품/서비스 기획", "과목": "사업장 운영", "사업주기": "창업·성장", "시간_분": 19, "강의수": "1", "별점": 4.7, "조회수": 1957, "리뷰수": 959, "선수강_course_id": "", "중복그룹": "G6", "중복그룹_설명": "메뉴·신제품 기획", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=3019", "핵심내용요약": "조은이 강사는 AI를 활용해 트렌드 데이터 기반 신제품 기획을 하는 방법을 설명한다", "학습경로_단계_번호": 3, "필요영역_arr": ["상품기획"], "업종_arr": ["제조업"]}, {"course_id": "2944", "강의명": "AI로 메뉴사진에서 감성 키워드 추출해 홍보 문구 작성하기", "시리즈": "", "시리즈순서": 0, "난이도": "중급", "AI능력수준": "중", "필요영역": "마케팅", "업종": "음식점업", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 18, "강의수": "1", "별점": 4.7, "조회수": 1221, "리뷰수": 514, "선수강_course_id": "", "중복그룹": "G5", "중복그룹_설명": "마케팅 카피·브랜딩 기획", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2944", "핵심내용요약": "이 강의에서는 AI를 활용하여 메뉴 사진에서 감성 키워드를 추출하고, 이를 기반으로 인스타그램, 배달앱, 네이버 플레이스 등 다양한 플랫폼에 맞…", "학습경로_단계_번호": 3, "필요영역_arr": ["마케팅"], "업종_arr": ["음식점업"]}, {"course_id": "2942", "강의명": "AI로 다국어 홍보영상과 안내 콘텐츠 만들기", "시리즈": "", "시리즈순서": 0, "난이도": "심화", "AI능력수준": "상", "필요영역": "마케팅 · 콘텐츠제작", "업종": "숙박업", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 48, "강의수": "2", "별점": 4.7, "조회수": 846, "리뷰수": 274, "선수강_course_id": "", "중복그룹": "G3", "중복그룹_설명": "콘텐츠 제작(이미지·영상·디자인)", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2942", "핵심내용요약": "이 영상은 한국미래AI협회의 박현진 연구원이 진행하는 강의로, AI를 활용하여 숙박업에 필요한 다국어 안내문과 홍보 콘텐츠를 신속하게 제작하는 …", "학습경로_단계_번호": 3, "필요영역_arr": ["마케팅", "콘텐츠제작"], "업종_arr": ["숙박업"]}, {"course_id": "2930", "강의명": "AI로 숙소 콘셉트·지역 특화 홍보 콘텐츠 기획하기", "시리즈": "", "시리즈순서": 0, "난이도": "중급", "AI능력수준": "중", "필요영역": "마케팅 · 고객응대", "업종": "숙박업", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 17, "강의수": "1", "별점": 4.7, "조회수": 502, "리뷰수": 211, "선수강_course_id": "", "중복그룹": "G5", "중복그룹_설명": "마케팅 카피·브랜딩 기획", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2930", "핵심내용요약": "이 강의는 AI를 활용하여 숙소의 컨셉을 설정하고, 지역 특성을 반영한 홍보 콘텐츠를 기획하는 방법에 대해 설명합니다", "학습경로_단계_번호": 3, "필요영역_arr": ["마케팅", "고객응대"], "업종_arr": ["숙박업"]}, {"course_id": "2910", "강의명": "AI로 객실 후기·사진을 활용한 홍보 콘텐츠 제작하기", "시리즈": "", "시리즈순서": 0, "난이도": "심화", "AI능력수준": "상", "필요영역": "마케팅 · 업무효율화 · 콘텐츠제작", "업종": "숙박업", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 25, "강의수": "1", "별점": 4.7, "조회수": 262, "리뷰수": 106, "선수강_course_id": "", "중복그룹": "G3", "중복그룹_설명": "콘텐츠 제작(이미지·영상·디자인)", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2910", "핵심내용요약": "이 강의는 AI를 활용하여 숙소의 고객 후기를 분석하고, 이를 바탕으로 홍보 콘텐츠를 자동으로 제작하는 방법을 소개합니다", "학습경로_단계_번호": 3, "필요영역_arr": ["마케팅", "업무효율화", "콘텐츠제작"], "업종_arr": ["숙박업"]}, {"course_id": "2909", "강의명": "AI로 메뉴 트렌드 분석하고 신메뉴 기획하기", "시리즈": "", "시리즈순서": 0, "난이도": "중급", "AI능력수준": "중", "필요영역": "마케팅 · 상품기획 · 업무효율화 · 콘텐츠제작", "업종": "음식점업", "AI학습관분류": "상품/서비스 기획", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 29, "강의수": "1", "별점": 4.7, "조회수": 743, "리뷰수": 297, "선수강_course_id": "", "중복그룹": "G6", "중복그룹_설명": "메뉴·신제품 기획", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2909", "핵심내용요약": "이 강의는 AI를 활용하여 메뉴 트렌드를 분석하고 신메뉴를 기획하는 방법을 다룹니다", "학습경로_단계_번호": 3, "필요영역_arr": ["마케팅", "상품기획", "업무효율화", "콘텐츠제작"], "업종_arr": ["음식점업"]}, {"course_id": "2891", "강의명": "AI로 메뉴 콘셉트와 홍보 콘텐츠 기획하기", "시리즈": "", "시리즈순서": 0, "난이도": "중급", "AI능력수준": "중", "필요영역": "마케팅 · 상품기획", "업종": "음식점업", "AI학습관분류": "상품/서비스 기획", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 23, "강의수": "1", "별점": 4.7, "조회수": 299, "리뷰수": 111, "선수강_course_id": "", "중복그룹": "G6", "중복그룹_설명": "메뉴·신제품 기획", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2891", "핵심내용요약": "김은지가 진행하는 이번 강의에서는 AI를 활용하여 메뉴 콘셉트와 홍보 콘텐츠를 기획하는 방법을 배웁니다", "학습경로_단계_번호": 3, "필요영역_arr": ["마케팅", "상품기획"], "업종_arr": ["음식점업"]}, {"course_id": "2787", "강의명": "AI로 완성하는 상세페이지 제작법", "시리즈": "", "시리즈순서": 0, "난이도": "심화", "AI능력수준": "상", "필요영역": "마케팅 · 업무효율화", "업종": "도소매업", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 39, "강의수": "1", "별점": 4.7, "조회수": 1052, "리뷰수": 391, "선수강_course_id": "", "중복그룹": "G3", "중복그룹_설명": "콘텐츠 제작(이미지·영상·디자인)", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2787", "핵심내용요약": "이 강의는 AI를 활용한 상세페이지 제작법을 다루며, 한국미래콘텐츠연구소의 정옥선이 진행한다", "학습경로_단계_번호": 3, "필요영역_arr": ["마케팅", "업무효율화"], "업종_arr": ["도소매업"]}, {"course_id": "2786", "강의명": "AI로 완성하는 메뉴판·홍보영상 제작법", "시리즈": "", "시리즈순서": 0, "난이도": "중급", "AI능력수준": "중", "필요영역": "마케팅 · 콘텐츠제작", "업종": "음식점업", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 26, "강의수": "1", "별점": 4.7, "조회수": 402, "리뷰수": 161, "선수강_course_id": "", "중복그룹": "G3", "중복그룹_설명": "콘텐츠 제작(이미지·영상·디자인)", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2786", "핵심내용요약": "이 강의는 AI를 활용하여 메뉴판과 홍보 영상을 제작하는 방법을 소개합니다", "학습경로_단계_번호": 3, "필요영역_arr": ["마케팅", "콘텐츠제작"], "업종_arr": ["음식점업"]}, {"course_id": "2769", "강의명": "AI로 완성하는 음식·제품 사진 보정법", "시리즈": "", "시리즈순서": 0, "난이도": "중급", "AI능력수준": "중", "필요영역": "마케팅 · 콘텐츠제작", "업종": "업종무관", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 38, "강의수": "1", "별점": 4.7, "조회수": 1564, "리뷰수": 269, "선수강_course_id": "", "중복그룹": "G3", "중복그룹_설명": "콘텐츠 제작(이미지·영상·디자인)", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2769", "핵심내용요약": "이 강의는 AI를 활용하여 음식과 제품 사진을 광고처럼 보정하는 방법을 소개합니다", "학습경로_단계_번호": 3, "필요영역_arr": ["마케팅", "콘텐츠제작"], "업종_arr": ["업종무관"]}, {"course_id": "2702", "강의명": "SNS 숏폼 콘텐츠 제작", "시리즈": "", "시리즈순서": 0, "난이도": "중급", "AI능력수준": "중", "필요영역": "마케팅 · 콘텐츠제작", "업종": "업종무관", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 35, "강의수": "3", "별점": 4.7, "조회수": 6500, "리뷰수": 2475, "선수강_course_id": "", "중복그룹": "G3", "중복그룹_설명": "콘텐츠 제작(이미지·영상·디자인)", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2702", "핵심내용요약": "안녕하세요", "학습경로_단계_번호": 3, "필요영역_arr": ["마케팅", "콘텐츠제작"], "업종_arr": ["업종무관"]}, {"course_id": "3025", "강의명": "AI로 고객 문의·예약 응대 자동화 시나리오 기획하기", "시리즈": "", "시리즈순서": 0, "난이도": "심화", "AI능력수준": "상", "필요영역": "고객응대 · 업무효율화", "업종": "숙박업", "AI학습관분류": "업무 효율화", "과목": "사업장 운영", "사업주기": "창업·성장", "시간_분": 21, "강의수": "1", "별점": 4.6, "조회수": 2596, "리뷰수": 1125, "선수강_course_id": "", "중복그룹": "G4", "중복그룹_설명": "고객 응대·문의 자동화", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=3025", "핵심내용요약": "이 강의는 숙박업에서의 고객 문의 및 예약 응대를 AI로 자동화하는 방법을 제시합니다", "학습경로_단계_번호": 3, "필요영역_arr": ["고객응대", "업무효율화"], "업종_arr": ["숙박업"]}, {"course_id": "3022", "강의명": "AI로 B2B 거래 제안서 및 홍보 카탈로그 기획하기", "시리즈": "", "시리즈순서": 0, "난이도": "중급", "AI능력수준": "중", "필요영역": "마케팅", "업종": "제조업", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 23, "강의수": "1", "별점": 4.6, "조회수": 2189, "리뷰수": 1052, "선수강_course_id": "", "중복그룹": "G5", "중복그룹_설명": "마케팅 카피·브랜딩 기획", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=3022", "핵심내용요약": "이 강의는 AI를 활용하여 B2B 거래 제안서 및 홍보 카탈로그를 기획하는 방법을 4단계로 설명합니다", "학습경로_단계_번호": 3, "필요영역_arr": ["마케팅"], "업종_arr": ["제조업"]}, {"course_id": "3018", "강의명": "AI로 기술형 제품을 소비자 친화적으로 설명하기", "시리즈": "", "시리즈순서": 0, "난이도": "중급", "AI능력수준": "중", "필요영역": "마케팅", "업종": "제조업", "AI학습관분류": "상품/서비스 기획", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 27, "강의수": "1", "별점": 4.6, "조회수": 657, "리뷰수": 269, "선수강_course_id": "", "중복그룹": "", "중복그룹_설명": "", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=3018", "핵심내용요약": "이 강의는 기술형 제품을 소비자 친화적으로 설명하는 방법을 AI를 활용해 설명합니다", "학습경로_단계_번호": 3, "필요영역_arr": ["마케팅"], "업종_arr": ["제조업"]}, {"course_id": "2961", "강의명": "AI로 서비스 매뉴얼과 고객 응대 대본 초안 만들기", "시리즈": "", "시리즈순서": 0, "난이도": "중급", "AI능력수준": "중", "필요영역": "마케팅 · 고객응대", "업종": "서비스업", "AI학습관분류": "상품/서비스 기획", "과목": "사업장 운영", "사업주기": "창업·성장", "시간_분": 19, "강의수": "1", "별점": 4.6, "조회수": 1693, "리뷰수": 765, "선수강_course_id": "", "중복그룹": "G4", "중복그룹_설명": "고객 응대·문의 자동화", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2961", "핵심내용요약": "정옥선 협회장은 AI를 활용하여 서비스 매뉴얼과 고객 응대 대본을 만드는 방법을 설명합니다", "학습경로_단계_번호": 3, "필요영역_arr": ["마케팅", "고객응대"], "업종_arr": ["서비스업"]}, {"course_id": "2943", "강의명": "AI로 프로모션 문구·배너 아이디어 기획하기", "시리즈": "", "시리즈순서": 0, "난이도": "중급", "AI능력수준": "중", "필요영역": "마케팅", "업종": "도소매업", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 15, "강의수": "1", "별점": 4.6, "조회수": 2499, "리뷰수": 1060, "선수강_course_id": "", "중복그룹": "G5", "중복그룹_설명": "마케팅 카피·브랜딩 기획", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2943", "핵심내용요약": "이 강의는 AI를 활용하여 도소매업에서 효과적인 프로모션 문구와 배너를 빠르게 기획하는 방법을 다룹니다", "학습경로_단계_번호": 3, "필요영역_arr": ["마케팅"], "업종_arr": ["도소매업"]}, {"course_id": "2931", "강의명": "AI로 만드는 브랜드 캐릭터와 세계관", "시리즈": "", "시리즈순서": 0, "난이도": "중급", "AI능력수준": "중", "필요영역": "마케팅", "업종": "업종무관", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 22, "강의수": "1", "별점": 4.6, "조회수": 1520, "리뷰수": 266, "선수강_course_id": "", "중복그룹": "G5", "중복그룹_설명": "마케팅 카피·브랜딩 기획", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2931", "핵심내용요약": "이 강의는 AI를 활용하여 독창적인 브랜드 세계관을 설계하고, 이를 대표하는 캐릭터를 기획하여 실제 홍보 콘텐츠까지 제작하는 과정을 다룹니다", "학습경로_단계_번호": 3, "필요영역_arr": ["마케팅"], "업종_arr": ["업종무관"]}, {"course_id": "2926", "강의명": "AI를 품고 더 강력해진 채널 채팅 '카나나 상담매니저'", "시리즈": "", "시리즈순서": 0, "난이도": "중급", "AI능력수준": "중", "필요영역": "고객응대", "업종": "업종무관", "AI학습관분류": "AI 도구 이해", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 18, "강의수": "1", "별점": 4.6, "조회수": 660, "리뷰수": 270, "선수강_course_id": "", "중복그룹": "G4", "중복그룹_설명": "고객 응대·문의 자동화", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2926", "핵심내용요약": "AI 기능이 카카오톡 채널 채팅에 도입되어 고객의 문의를 효율적으로 처리하려는 노력과 과정이 설명됩니다", "학습경로_단계_번호": 3, "필요영역_arr": ["고객응대"], "업종_arr": ["업종무관"]}, {"course_id": "2854", "강의명": "AI로 신제품 아이디어 개발 및 제품 기획하기", "시리즈": "", "시리즈순서": 0, "난이도": "심화", "AI능력수준": "상", "필요영역": "상품기획 · 업무효율화", "업종": "제조업", "AI학습관분류": "상품/서비스 기획", "과목": "", "사업주기": "창업·성장", "시간_분": 20, "강의수": "1", "별점": 4.6, "조회수": 705, "리뷰수": 345, "선수강_course_id": "", "중복그룹": "G6", "중복그룹_설명": "메뉴·신제품 기획", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2854", "핵심내용요약": "이 강의는 AI를 활용하여 신제품 아이디어를 개발하고 제품을 기획하는 방법에 대해 설명한다", "학습경로_단계_번호": 3, "필요영역_arr": ["상품기획", "업무효율화"], "업종_arr": ["제조업"]}, {"course_id": "2850", "강의명": "AI 메뉴 기획과 배달 마케팅", "시리즈": "", "시리즈순서": 0, "난이도": "중급", "AI능력수준": "중", "필요영역": "마케팅 · 상품기획", "업종": "음식점업", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 26, "강의수": "3", "별점": 4.6, "조회수": 264, "리뷰수": 122, "선수강_course_id": "", "중복그룹": "G6", "중복그룹_설명": "메뉴·신제품 기획", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2850", "핵심내용요약": "이 영상에서는 AI를 활용하여 외식 업계에서 매출을 극대화하는 방법을 소개합니다", "학습경로_단계_번호": 3, "필요영역_arr": ["마케팅", "상품기획"], "업종_arr": ["음식점업"]}, {"course_id": "2927", "강의명": "AI 활용 콘텐츠 제작(뷰티)", "시리즈": "", "시리즈순서": 0, "난이도": "중급", "AI능력수준": "중", "필요영역": "마케팅 · 콘텐츠제작", "업종": "업종무관", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 22, "강의수": "1", "별점": 4.5, "조회수": 444, "리뷰수": 161, "선수강_course_id": "", "중복그룹": "G3", "중복그룹_설명": "콘텐츠 제작(이미지·영상·디자인)", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2927", "핵심내용요약": "이 영상은 AI 도구를 활용하여 콘텐츠를 제작하고 활용하는 방법을 포괄적으로 설명합니다", "학습경로_단계_번호": 3, "필요영역_arr": ["마케팅", "콘텐츠제작"], "업종_arr": ["업종무관"]}, {"course_id": "2936", "강의명": "마케팅 직군의 AI 리터러시 향상하기 - 마케팅 이미지 생성하기", "시리즈": "마케팅AI리터러시", "시리즈순서": 5, "난이도": "중급", "AI능력수준": "중", "필요영역": "마케팅 · 콘텐츠제작", "업종": "업종무관", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 16, "강의수": "4", "별점": 4.6, "조회수": 256, "리뷰수": 88, "선수강_course_id": "2935", "중복그룹": "G3", "중복그룹_설명": "콘텐츠 제작(이미지·영상·디자인)", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2936", "핵심내용요약": "마케팅 직군의 AI 리터러시 향상하기 - 마케팅 이미지 생성하기", "학습경로_단계_번호": 3, "필요영역_arr": ["마케팅", "콘텐츠제작"], "업종_arr": ["업종무관"]}, {"course_id": "2937", "강의명": "마케팅 직군의 AI 리터러시 향상하기 - 마케팅 이미지 편집하기", "시리즈": "마케팅AI리터러시", "시리즈순서": 6, "난이도": "중급", "AI능력수준": "중", "필요영역": "마케팅", "업종": "업종무관", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 16, "강의수": "4", "별점": 4.6, "조회수": 375, "리뷰수": 142, "선수강_course_id": "2936", "중복그룹": "G3", "중복그룹_설명": "콘텐츠 제작(이미지·영상·디자인)", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2937", "핵심내용요약": "마케팅 직군의 AI 리터러시 향상하기 - 마케팅 이미지 편집하기", "학습경로_단계_번호": 3, "필요영역_arr": ["마케팅"], "업종_arr": ["업종무관"]}, {"course_id": "2938", "강의명": "마케팅 직군의 AI 리터러시 향상하기 - 포스터 및 로고 제작하기", "시리즈": "마케팅AI리터러시", "시리즈순서": 7, "난이도": "중급", "AI능력수준": "중", "필요영역": "마케팅", "업종": "업종무관", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 18, "강의수": "4", "별점": 4.6, "조회수": 387, "리뷰수": 143, "선수강_course_id": "2937", "중복그룹": "G3", "중복그룹_설명": "콘텐츠 제작(이미지·영상·디자인)", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2938", "핵심내용요약": "마케팅 직군의 AI 리터러시 향상하기 - 포스터 및 로고 제작하기", "학습경로_단계_번호": 3, "필요영역_arr": ["마케팅"], "업종_arr": ["업종무관"]}, {"course_id": "2939", "강의명": "마케팅 직군의 AI 리터러시 향상하기 - AI 기반 숏폼 영상 제작", "시리즈": "마케팅AI리터러시", "시리즈순서": 8, "난이도": "중급", "AI능력수준": "중", "필요영역": "마케팅 · 콘텐츠제작", "업종": "업종무관", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 17, "강의수": "4", "별점": 4.5, "조회수": 638, "리뷰수": 284, "선수강_course_id": "2938", "중복그룹": "G3", "중복그룹_설명": "콘텐츠 제작(이미지·영상·디자인)", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2939", "핵심내용요약": "마케팅 직군의 AI 리터러시 향상하기 - AI 기반 숏폼 영상 제작", "학습경로_단계_번호": 3, "필요영역_arr": ["마케팅", "콘텐츠제작"], "업종_arr": ["업종무관"]}, {"course_id": "2940", "강의명": "마케팅 직군의 AI 리터러시 향상하기 - 제품 홍보 영상 제작", "시리즈": "마케팅AI리터러시", "시리즈순서": 9, "난이도": "중급", "AI능력수준": "중", "필요영역": "마케팅 · 콘텐츠제작", "업종": "업종무관", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 17, "강의수": "4", "별점": 4.5, "조회수": 466, "리뷰수": 163, "선수강_course_id": "2939", "중복그룹": "G3", "중복그룹_설명": "콘텐츠 제작(이미지·영상·디자인)", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2940", "핵심내용요약": "마케팅 직군의 AI 리터러시 향상하기 - 제품 홍보 영상 제작", "학습경로_단계_번호": 3, "필요영역_arr": ["마케팅", "콘텐츠제작"], "업종_arr": ["업종무관"]}, {"course_id": "2941", "강의명": "마케팅 직군의 AI 리터러시 향상하기 - 제품 홍보 영상 편집 및 음악 생성", "시리즈": "마케팅AI리터러시", "시리즈순서": 10, "난이도": "중급", "AI능력수준": "중", "필요영역": "마케팅 · 콘텐츠제작", "업종": "업종무관", "AI학습관분류": "마케팅 활용", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 15, "강의수": "4", "별점": 4.6, "조회수": 1241, "리뷰수": 517, "선수강_course_id": "2940", "중복그룹": "G3", "중복그룹_설명": "콘텐츠 제작(이미지·영상·디자인)", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2941", "핵심내용요약": "마케팅 직군의 AI 리터러시 향상하기 - 제품 홍보 영상 편집 및 음악 생성", "학습경로_단계_번호": 3, "필요영역_arr": ["마케팅", "콘텐츠제작"], "업종_arr": ["업종무관"]}, {"course_id": "2951", "강의명": "소상공인을 위한 생성형 AI 활용 과정(5) - 프롬프트 엔지니어링 기초", "시리즈": "생성형AI활용과정", "시리즈순서": 5, "난이도": "중급", "AI능력수준": "중", "필요영역": "AI기초", "업종": "업종무관", "AI학습관분류": "AI 도구 이해", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 24, "강의수": "1", "별점": 4.6, "조회수": 2015, "리뷰수": 854, "선수강_course_id": "2950", "중복그룹": "G2", "중복그룹_설명": "AI 도구 비교·활용 기초", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2951", "핵심내용요약": "이 강의는 프롬포트 엔지니어링 기초에 대해 설명하며, 프롬포트가 AI에게 작업을 지시하는 데 있어 얼마나 중요한지를 다룹니다", "학습경로_단계_번호": 3, "필요영역_arr": ["AI기초"], "업종_arr": ["업종무관"]}, {"course_id": "2952", "강의명": "소상공인을 위한 생성형 AI 활용 과정(6) - AI 실습 - Perplexity, Copilot, Genspark 활용", "시리즈": "생성형AI활용과정", "시리즈순서": 6, "난이도": "심화", "AI능력수준": "상", "필요영역": "업무효율화", "업종": "업종무관", "AI학습관분류": "AI 도구 이해", "과목": "마케팅", "사업주기": "창업·성장", "시간_분": 37, "강의수": "1", "별점": 4.6, "조회수": 3248, "리뷰수": 1196, "선수강_course_id": "2951", "중복그룹": "", "중복그룹_설명": "", "학습경로_단계": "3_내사업에적용", "상세URL": "https://edu.sbiz.or.kr/edu/online/onlineEduForm.do?cseqno=2952", "핵심내용요약": "이 영상은 생성형 AI를 활용한 실습 과정을 다룹니다", "학습경로_단계_번호": 3, "필요영역_arr": ["업무효율화"], "업종_arr": ["업종무관"]}];
+
+/* ════════════════════════════════
+   진단 상태
+════════════════════════════════ */
+const diag = { ai: null, need: null, ind: null, step: 0 };
+const DIAG_STEPS = [
+  { q: 'AI, 얼마나 익숙하세요?', sub: '현재 수준에 맞는 강의를 골라드릴게요', key: 'ai', opts: [
+    { v:'하', icon:'🌱', main:'처음이에요', sub:'AI가 생소하고 어렵게 느껴져요' },
+    { v:'중', icon:'🔧', main:'가끔 써요', sub:'챗GPT 등 써봤지만 잘 모르겠어요' },
+    { v:'상', icon:'🚀', main:'익숙해요', sub:'여러 AI 툴을 자주 활용하고 있어요' },
+  ]},
+  { q: '지금 가장 급한 영역은?', sub: '비즈니스에서 AI가 가장 필요한 곳을 골라주세요', key: 'need', opts: [
+    { v:'AI기초', icon:'💡', main:'AI 기초 이해', sub:'AI가 뭔지부터 알고 싶어요' },
+    { v:'마케팅', icon:'📢', main:'마케팅·홍보', sub:'SNS, 광고, 콘텐츠 제작' },
+    { v:'고객응대', icon:'💬', main:'고객 응대', sub:'문의·예약 자동화, 리뷰 관리' },
+    { v:'상품기획', icon:'📦', main:'상품·메뉴 기획', sub:'신제품·신메뉴 기획과 개발' },
+    { v:'업무효율화', icon:'⚡', main:'업무 효율화', sub:'반복 작업 자동화, 생산성 향상' },
+    { v:'콘텐츠제작', icon:'🎨', main:'콘텐츠 제작', sub:'이미지·영상·디자인 제작' },
+  ]},
+  { q: '업종을 알려주세요', sub: '업종별 맞춤 강의를 더 많이 보여드려요', key: 'ind', opts: [
+    { v:'업종무관', icon:'🏢', main:'업종 무관', sub:'모든 업종에 해당해요' },
+    { v:'음식점업', icon:'🍽️', main:'음식점업', sub:'식당·카페·배달음식' },
+    { v:'도소매업', icon:'🛒', main:'도소매업', sub:'온·오프라인 상점' },
+    { v:'제조업', icon:'🏭', main:'제조업', sub:'제품 제조·가공' },
+    { v:'서비스업', icon:'✂️', main:'서비스업', sub:'미용·세탁·교육 등' },
+    { v:'숙박업', icon:'🏨', main:'숙박업', sub:'호텔·펜션·게스트하우스' },
+  ]},
+];
+
+const AI_LABEL = { 하:'처음이에요', 중:'가끔 써요', 상:'익숙해요' };
+const NEED_LABEL = {
+  AI기초:'AI 기초', 마케팅:'마케팅·홍보', 고객응대:'고객 응대',
+  상품기획:'상품·메뉴 기획', 업무효율화:'업무 효율화', 콘텐츠제작:'콘텐츠 제작'
+};
+const STAGE_INFO = {
+  1:{ emoji:'🤝', title:'AI와 친해지기' },
+  2:{ emoji:'🔧', title:'도구 익히기' },
+  3:{ emoji:'🚀', title:'내 사업에 적용하기' }
+};
+
+/* ════════════════════════════════
+   진단 렌더
+════════════════════════════════ */
+function renderDiag() {
+  const n = diag.step;
+  if (n >= DIAG_STEPS.length) { goStep(2); renderSchedSummary(); return; }
+  const d = DIAG_STEPS[n];
+  document.getElementById('diag-wrap').innerHTML = `
+    <div class="diag-prog">
+      ${DIAG_STEPS.map((_,i)=>`<div class="dp-step ${i<n?'done':i===n?'active':''}"></div>`).join('')}
+      <span class="dp-label">${n+1} / ${DIAG_STEPS.length}</span>
+    </div>
+    ${n>0?`<button class="diag-back" onclick="diagBack()">← 이전</button>`:''}
+    <div class="sec-h">${d.q}<span class="dot"></span></div>
+    <div class="sec-s">${d.sub}</div>
+    <div class="diag-options">
+      ${d.opts.map(o=>`
+        <button class="dopt" onclick="diagPick('${d.key}','${o.v}')">
+          <span class="do-icon">${o.icon}</span>
+          <div><div class="do-main">${o.main}</div><div class="do-sub">${o.sub}</div></div>
+        </button>`).join('')}
+    </div>
+  `;
+}
+
+function diagPick(key, val) {
+  diag[key] = val;
+  diag.step++;
+  if (diag.step < DIAG_STEPS.length) renderDiag();
+  else { goStep(2); renderSchedSummary(); }
+}
+
+function diagBack() {
+  diag.step = Math.max(0, diag.step - 1);
+  diag[DIAG_STEPS[diag.step].key] = null;
+  renderDiag();
+}
+
+/* ════════════════════════════════
+   매칭 알고리즘
+════════════════════════════════ */
+function matchCourses() {
+  const { ai, need, ind } = diag;
+  let pool = COURSES.filter(c =>
+    c['업종_arr'].includes('업종무관') || c['업종_arr'].includes(ind)
+  );
+  pool = pool.map(c => {
+    let score = 0;
+    if (c['필요영역_arr'].includes(need)) score += 10;
+    if (ind !== '업종무관' && c['업종_arr'].includes(ind)) score += 7;
+    const lv = c['AI능력수준'], diff = c['난이도'], stN = c['학습경로_단계_번호'];
+    if (ai === '하') {
+      score += lv==='하'?5:lv==='중'?2:-5;
+      score += diff==='입문'?3:diff==='기초'?2:0;
+    } else if (ai === '중') {
+      score += lv==='중'?5:lv==='하'?1:0;
+      if (diff==='입문' && need!=='AI기초') score -= 3;
+      if (diff==='중급') score += 2;
+    } else {
+      score += lv==='상'?6:lv==='중'?3:0;
+      score += diff==='입문'?-6:diff==='기초'?-2:0;
+      if (stN===3) score += 3;
+    }
+    score += c['별점'];
+    return { ...c, _score: score };
+  });
+
+  const stageNums = ai==='상' ? [2,3] : [1,2,3];
+  const caps = ai==='하' ? {1:2,2:3,3:3} : ai==='중' ? {1:1,2:3,3:4} : {1:0,2:1,3:5};
+  const result = [];
+  const usedG = new Set();
+  for (const st of stageNums) {
+    const inSt = pool.filter(c=>c['학습경로_단계_번호']===st).sort((a,b)=>b._score-a._score);
+    let cnt = 0;
+    for (const c of inSt) {
+      if (cnt >= caps[st]) break;
+      const g = c['중복그룹'];
+      if (g && usedG.has(g)) continue;
+      if (g) usedG.add(g);
+      result.push(c); cnt++;
+    }
+  }
+  result.sort((a,b)=>{
+    if (a['학습경로_단계_번호']!==b['학습경로_단계_번호']) return a['학습경로_단계_번호']-b['학습경로_단계_번호'];
+    if (a['시리즈']&&a['시리즈']===b['시리즈']) return a['시리즈순서']-b['시리즈순서'];
+    return b._score-a._score;
+  });
+  return result;
+}
+
+function whyText(c) {
+  const { ai, need, ind } = diag;
+  const r = [];
+  if (c['필요영역_arr'].includes(need)) r.push(`${NEED_LABEL[need]} 핵심`);
+  if (ind!=='업종무관' && c['업종_arr'].includes(ind)) r.push(`${ind} 맞춤`);
+  if (ai==='하' && c['AI능력수준']==='하') r.push('입문자 최적');
+  if (ai==='상' && c['학습경로_단계_번호']===3) r.push('실전 적용 단계');
+  if (c['시리즈']) r.push(`${c['시리즈'].substring(0,10)} 시리즈`);
+  return r.length ? r.slice(0,2).join(' · ') : '추천 강의';
+}
+
+/* ════════════════════════════════
+   일정 설정
+════════════════════════════════ */
+const DAYS = [
+  {i:0,l:'월',js:1,we:false},{i:1,l:'화',js:2,we:false},{i:2,l:'수',js:3,we:false},
+  {i:3,l:'목',js:4,we:false},{i:4,l:'금',js:5,we:false},
+  {i:5,l:'토',js:6,we:true},{i:6,l:'일',js:0,we:true}
+];
+const TOPTS = [{v:15,l:'15분'},{v:20,l:'20분'},{v:30,l:'30분'},{v:45,l:'45분'},
+               {v:60,l:'1시간'},{v:90,l:'1시간 30분'},{v:120,l:'2시간'}];
+
+function buildDays() {
+  document.getElementById('day-settings').innerHTML = DAYS.map(d=>`
+    <div class="drow on" id="drow-${d.i}">
+      <button class="dtog on${d.we?' we':''}" id="dtog-${d.i}" onclick="togDay(${d.i})">${d.l}</button>
+      <span class="dnm${d.we?' we':''}">${d.l}요일</span>
+      <select class="dsel" id="dsel-${d.i}">
+        ${TOPTS.map(o=>`<option value="${o.v}"${o.v===30?' selected':''}>${o.l}</option>`).join('')}
+      </select>
+    </div>`).join('');
+}
+
+function togDay(i) {
+  const tog = document.getElementById('dtog-'+i);
+  const row = document.getElementById('drow-'+i);
+  const s = document.getElementById('dsel-'+i);
+  const on = tog.classList.toggle('on');
+  row.classList.toggle('on', on); s.disabled = !on;
+}
+
+function toggleNoEnd() {
+  const chk = document.getElementById('no-end');
+  const inp = document.getElementById('end-date');
+  inp.disabled = chk.checked;
+  if (chk.checked) inp.value = '';
+}
+
+function renderSchedSummary() {
+  const chips = [
+    `🧠 AI ${AI_LABEL[diag.ai]}`,
+    `📌 ${NEED_LABEL[diag.need]}`,
+    `🏢 ${diag.ind}`
+  ];
+  document.getElementById('diag-summary-chips').innerHTML =
+    chips.map(c=>`<div class="ds-chip">${c}</div>`).join('');
+}
+
+/* ════════════════════════════════
+   커리큘럼 생성
+════════════════════════════════ */
+function buildCurriculum() {
+  const ranked = matchCourses();
+  if (!ranked.length) { alert('조건에 맞는 강의가 없습니다.'); return; }
+
+  const startStr = document.getElementById('start-date').value;
+  if (!startStr) { alert('시작일을 선택해주세요.'); return; }
+  const noEnd = document.getElementById('no-end').checked;
+  const endStr = document.getElementById('end-date').value;
+  const endDate = (!noEnd && endStr) ? new Date(endStr) : null;
+
+  const active = DAYS.filter(d => document.getElementById('dtog-'+d.i).classList.contains('on'));
+  if (!active.length) { alert('학습 가능 요일을 하나 이상 선택해주세요.'); return; }
+  const dtMap = {};
+  active.forEach(d => { dtMap[d.js] = parseInt(document.getElementById('dsel-'+d.i).value); });
+
+  // 달력 순회 → 강의 배정 (분할 수강 지원)
+  // scheduled 항목: { course, date, dayLabel, isWe, minutesThisDay, partNum, totalParts, isContinued, hasMore }
+  const scheduled = [];
+  const DAY_KR = ['일','월','화','수','목','금','토'];
+  const WE_JS = new Set([0, 6]);
+
+  // 큐 항목: 원본 강의 + 남은 시간 + 파트 카운터
+  const qItems = ranked.map(c => ({
+    course: c,
+    totalMin: c['시간_분'] || 1,
+    remaining: c['시간_분'] || 1,
+    partsScheduled: 0,
+  }));
+  let qi = 0; // 현재 진행 중인 큐 인덱스
+  let date = new Date(startStr);
+  let dc = 0;
+
+  while (qi < qItems.length && dc < 730) {
+    if (endDate && date > endDate) break;
+    const jd = date.getDay();
+    if (dtMap[jd] !== undefined) {
+      let rem = dtMap[jd];
+      while (rem > 0 && qi < qItems.length) {
+        const item = qItems[qi];
+        const assign = Math.min(rem, item.remaining); // 오늘 수강할 분
+        item.partsScheduled++;
+        const hasMore = assign < item.remaining;      // 다음 날도 이어서
+        scheduled.push({
+          course: item.course,
+          date: new Date(date),
+          dayLabel: `${date.getMonth()+1}/${date.getDate()} (${DAY_KR[jd]})`,
+          isWe: WE_JS.has(jd),
+          minutesThisDay: assign,
+          partNum: item.partsScheduled,
+          isContinued: item.partsScheduled > 1, // 이어서 듣는 중
+          hasMore,
+          totalMin: item.totalMin,
+        });
+        item.remaining -= assign;
+        rem -= assign;
+        if (item.remaining <= 0) {
+          qi++; // 강의 완료 → 오늘 남은 시간으로 다음 강의 시작 가능
+        } else {
+          break; // 강의가 남았으면 오늘은 여기까지
+        }
+      }
+    }
+    date.setDate(date.getDate()+1); dc++;
+  }
+
+  // 학습경로 단계별 그룹화 (순서 유지)
+  const byStage = {};
+  scheduled.forEach(s => {
+    const n = s.course['학습경로_단계_번호'];
+    if (!byStage[n]) byStage[n] = [];
+    byStage[n].push(s);
+  });
+
+  // 중복그룹 경고
+  const grpCnt = {};
+  ranked.forEach(c => { if (c['중복그룹']) grpCnt[c['중복그룹']] = (grpCnt[c['중복그룹']]||0)+1; });
+
+  const totMin = ranked.reduce((a,c)=>a+(c['시간_분']||0), 0);
+  const lastSched = scheduled.length ? scheduled[scheduled.length-1] : null;
+  const unscheduled = qItems.length - qi; // 기간 내 배정 못한 강의 수
+
+  // 강의별 총 파트 수 계산 (분할된 강의 표시용)
+  const partTotals = {};
+  scheduled.forEach(s => {
+    const id = s.course['course_id'];
+    partTotals[id] = Math.max(partTotals[id] || 0, s.partNum);
+  });
+
+  const fmtMin = m => { const h=Math.floor(m/60),r=m%60; return h>0?(r>0?`${h}시간 ${r}분`:`${h}시간`):`${r}분`; };
+  const progress = safeStorageGet('currProgress');
+
+  let railHTML = '';
+  Object.entries(byStage).sort(([a],[b])=>a-b).forEach(([stN, items]) => {
+    const si = STAGE_INFO[stN] || { emoji:'📚', title:'학습' };
+    const isFirstStage = Object.keys(byStage).sort()[0] === stN;
+    railHTML += `
+      <div class="rail-step">
+        <div class="rs-label">
+          <div class="rs-num">${si.emoji}</div>
+          <div class="rs-title">STEP ${stN} · ${si.title}</div>
+        </div>
+        <div class="rail-items">
+          ${items.map((s, idx) => {
+            const c = s.course;
+            const isFirst = isFirstStage && idx === 0;
+            const isDup = grpCnt[c['중복그룹']] > 1;
+            const pid = 'p_'+c['course_id'];
+            const saved = progress[pid] || {};
+            const lvCls = {입문:'lv-in',기초:'lv-ba',중급:'lv-mi',심화:'lv-ad'}[c['난이도']]||'lv-ba';
+            const totalParts = partTotals[c['course_id']] || 1;
+            const isSplit = totalParts > 1;
+            // 분할 강의: 첫 파트에만 설명·노트·체크 표시
+            const isFirstPart = s.partNum === 1;
+            const isLastPart = s.partNum === totalParts;
+            // 파트 레이블
+            let partLabel = '';
+            if (isSplit) {
+              partLabel = s.isContinued
+                ? (isLastPart ? `마지막 (${s.partNum}/${totalParts}회차)` : `이어서 (${s.partNum}/${totalParts}회차)`)
+                : `1/${totalParts}회차`;
+            }
+            // 노트·체크는 course_id + partNum 조합으로 각 파트 독립 저장
+            const partId = c['course_id'] + (isSplit ? '_'+s.partNum : '');
+            const partSaved = progress['p_'+partId] || {};
+            return `
+            <div class="rail-item${isFirst?' first':''}">
+              <div class="rc${isFirst?' first':''}${s.isContinued?' rc-continued':''}">
+                <div class="rc-body">
+                  ${isFirst?'<div class="rc-start">🟢 여기서 시작</div>':''}
+                  <div class="rc-date">
+                    <span>${s.dayLabel}</span>
+                    ${s.isWe?'<span class="day-badge" style="color:#dc2626">주말</span>':''}
+                    ${isSplit?`<span class="day-badge" style="${s.isContinued?'color:#7c3aed':'color:#0369a1'}">${partLabel}</span>`:''}
+                  </div>
+                  <div class="rc-title">${c['강의명']}</div>
+                  ${isFirstPart?`<div class="rc-why">💡 ${whyText(c)}</div>`:''}
+                  <div class="rc-tags">
+                    <span class="rtag ${lvCls}">${c['난이도']}</span>
+                    <span class="rtag time">⏱ 오늘 ${s.minutesThisDay}분${isSplit?` / 전체 ${s.totalMin}분`:''}</span>
+                    ${isFirstPart?`<span class="rtag area">${c['AI학습관분류']}</span>`:''}
+                    ${isDup&&isFirstPart?'<span class="rtag dup">⚠ 유사 강의 있음</span>':''}
+                    ${isFirstPart?`<span class="rtag star">⭐ ${c['별점']}</span>`:''}
+                  </div>
+                  ${isFirstPart?`<div class="rc-summary" style="margin-top:8px">${c['핵심내용요약']||''}</div>`:''}
+                  ${s.hasMore?`<div style="font-size:12px;color:#7c3aed;font-weight:700;margin-top:8px">→ 다음 학습일에 이어서 수강</div>`:''}
+                </div>
+                <div class="rc-note-section">
+                  <div class="rc-note-lbl">
+                    <span>✏️ ${isSplit?`${s.partNum}/${totalParts}회차 메모`:'내 가게에 적용할 점'}</span>
+                    <div class="chk-area">
+                      <div class="rc-chk${partSaved.done?' done':''}" id="chk-${partId}"
+                        onclick="toggleDone('${partId}')">
+                        ${partSaved.done?'✓':''}
+                      </div>
+                      <span class="rc-chk-lbl" onclick="toggleDone('${partId}')">
+                        ${isLastPart?'수강 완료':'이 회차 완료'}
+                      </span>
+                    </div>
+                  </div>
+                  <textarea class="rc-textarea" id="note-${partId}"
+                    placeholder="${isSplit?`${s.partNum}회차 수강 후 메모...`:'이 강의를 들은 후 내 사업에 적용해볼 것들을 기록해보세요...'}"
+                    onchange="saveNote('${partId}', this.value)"
+                    >${(partSaved.note||'').replace(/</g,'&lt;')}</textarea>
+                </div>
+                <div class="rc-link-row">
+                  <a class="rc-link" href="${c['상세URL']}" target="_blank" rel="noopener"
+                    onclick="return openCourse('${c['상세URL']}', '${c['course_id']}')">지식배움터에서 수강하기 ↗</a>
+                </div>
+                <!-- PDF 전용 체크리스트 -->
+                <div class="pdf-checklist">
+                  <div class="pdf-row">
+                    <div class="pdf-box"></div>
+                    <div>
+                      <div class="pdf-meta">${s.dayLabel}${isSplit?' · '+partLabel:''} · ${c['난이도']} · ${s.minutesThisDay}분${isSplit?` (전체 ${s.totalMin}분)`:''}</div>
+                      <a href="${c['상세URL']}">${c['강의명']}${isSplit?' ('+partLabel+')':''}</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  });
+
+  const resultEl = document.getElementById('result-wrap');
+  resultEl.innerHTML = `
+    <div class="result-header">
+      <div class="rh-title">${diag.ind==='업종무관'?'':`${diag.ind} · `}${NEED_LABEL[diag.need]} 중심<br>맞춤 AI 커리큘럼</div>
+      <div class="rh-chips">
+        <span class="rchip">🧠 ${AI_LABEL[diag.ai]}</span>
+        <span class="rchip">📌 ${NEED_LABEL[diag.need]}</span>
+        <span class="rchip">🏢 ${diag.ind}</span>
+      </div>
+      <div class="rh-stats">
+        <div class="rh-stat"><div class="sv">${ranked.length}개</div><div class="sl">추천 강의</div></div>
+        <div class="rh-stat"><div class="sv">${fmtMin(totMin)}</div><div class="sl">총 학습시간</div></div>
+        <div class="rh-stat"><div class="sv">${new Set(scheduled.map(s=>s.date.toDateString())).size}일</div><div class="sl">학습 일수</div></div>
+        ${lastSched?`<div class="rh-stat"><div class="sv">${lastSched.dayLabel.split(' ')[0]}</div><div class="sl">완료 예정</div></div>`:''}
+      </div>
+    </div>
+    ${unscheduled>0?`<div class="warn">⚠️ 기간 내 ${unscheduled}개 강의를 배정하지 못했습니다. 마감일을 늘리거나 하루 학습 시간을 늘려보세요.</div>`:''}
+    ${railHTML}
+    <div class="btn-row" style="margin-top:24px">
+      <button class="btn btn-g" onclick="goStep(1)">↺ 처음부터</button>
+      <button class="btn btn-g" onclick="goStep(2)">← 일정 수정</button>
+      <button class="btn btn-pdf" onclick="window.print()">📄 PDF 저장</button>
+    </div>
+  `;
+  goStep(3);
+}
+
+/* ════════════════════════════════
+   localStorage 저장 (일부 환경에서 localStorage가 막혀도
+   페이지 전체가 멈추지 않도록 안전하게 감싸서 사용)
+════════════════════════════════ */
+function safeStorageGet(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key) || '{}');
+  } catch (e) {
+    return {};
+  }
+}
+function safeStorageSet(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (e) {
+    /* 저장 환경 제한 시 조용히 무시 - 화면 동작은 계속 진행 */
+  }
+}
+function toggleDone(id) {
+  const p = safeStorageGet('currProgress');
+  if (!p['p_'+id]) p['p_'+id] = {};
+  p['p_'+id].done = !p['p_'+id].done;
+  safeStorageSet('currProgress', p);
+  const el = document.getElementById('chk-'+id);
+  el.classList.toggle('done', p['p_'+id].done);
+  el.textContent = p['p_'+id].done ? '✓' : '';
+}
+function saveNote(id, val) {
+  const p = safeStorageGet('currProgress');
+  if (!p['p_'+id]) p['p_'+id] = {};
+  p['p_'+id].note = val;
+  safeStorageSet('currProgress', p);
+}
+function logClick(id) {
+  try {
+    const l = safeStorageGet('clickLog');
+    l[id] = (l[id]||0)+1;
+    safeStorageSet('clickLog', l);
+  } catch (e) { /* 로그 기록 실패는 무시 */ }
+}
+function openCourse(url, id) {
+  logClick(id);
+  const win = window.open(url, '_blank', 'noopener');
+  if (!win) {
+    // 팝업이 막혔을 경우 현재 창에서 이동 (최후의 수단)
+    location.href = url;
+  }
+  return false;
+}
+
+
+/* ════════════════════════════════
+   네비게이션
+════════════════════════════════ */
+function goStep(n) {
+  const ids = ['','sec-diag','sec-sched','sec-result'];
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(ids[n]).classList.add('active');
+  ['nav-1','nav-2','nav-3'].forEach((id,i)=>{
+    const el=document.getElementById(id);
+    el.classList.remove('active','done');
+    if(i+1<n) el.classList.add('done');
+    if(i+1===n) el.classList.add('active');
+  });
+  ['ln-1','ln-2'].forEach((id,i)=>document.getElementById(id).classList.toggle('done',i+1<n));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function canNav(n) {
+  // 뒤로만 이동 가능
+  const cur = ['sec-diag','sec-sched','sec-result'].findIndex(id=>document.getElementById(id).classList.contains('active'))+1;
+  if (n < cur) {
+    if (n===1) { diag.step=0; diag.ai=null; diag.need=null; diag.ind=null; renderDiag(); }
+    goStep(n);
+  }
+}
+
+/* ════════════════════════════════
+   초기화
+════════════════════════════════ */
+(function init(){
+  renderDiag();
+  buildDays();
+  const t=new Date(), pad=n=>String(n).padStart(2,'0');
+  document.getElementById('start-date').value=`${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`;
+  const e=new Date(t); e.setMonth(e.getMonth()+1);
+  document.getElementById('end-date').value=`${e.getFullYear()}-${pad(e.getMonth()+1)}-${pad(e.getDate())}`;
+})();
+</script>
+</body>
+</html>
